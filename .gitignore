@@ -1,0 +1,8 @@
+temp/
+output/
+models/rvc/
+*.mp4
+*.wav
+__pycache__/
+*.pyc
+.pipeline.lock
