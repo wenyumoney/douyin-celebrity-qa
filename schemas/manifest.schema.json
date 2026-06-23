@@ -1,0 +1,20 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "array",
+  "minItems": 5,
+  "maxItems": 5,
+  "items": {
+    "type": "object",
+    "required": ["name", "path", "is_placeholder"],
+    "properties": {
+      "name": {
+        "type": "string",
+        "enum": ["trump", "obama", "musk", "freeman", "biden"]
+      },
+      "path": { "type": "string" },
+      "is_placeholder": { "type": "boolean" },
+      "placeholder_reason": { "type": "string" },
+      "generated_at": { "type": "string", "format": "date-time" }
+    }
+  }
+}
