@@ -204,3 +204,21 @@ def test_run_preflight_topic_invalid():
     with mock.patch("preflight.runner.validate_topic", return_value=(False, "too short")):
         ok = run_preflight("ab")
         assert not ok
+
+
+# ---------------------------------------------------------------------------
+# T6: Mid-pipeline balance re-check
+# ---------------------------------------------------------------------------
+
+def test_mid_pipeline_balance_sufficient():
+    from preflight.checks import check_balance_before_retry
+    ok, msg = check_balance_before_retry(30000, budget=80000, threshold=20000)
+    assert ok
+    assert msg == ""
+
+
+def test_mid_pipeline_balance_insufficient():
+    from preflight.checks import check_balance_before_retry
+    ok, msg = check_balance_before_retry(68000, budget=80000, threshold=20000)
+    assert not ok
+    assert "20000" in msg or "12000" in msg

@@ -162,3 +162,17 @@ def check_deepseek_balance(api_key: str, budget: int = 80000) -> tuple:
         return (True, f"Balance OK: {balance} tokens available", balance)
     except requests.RequestException as e:
         return (False, f"DeepSeek balance check failed: {e}", 0)
+
+
+# ---------------------------------------------------------------------------
+# T6: Mid-pipeline balance re-check before retries
+# ---------------------------------------------------------------------------
+
+def check_balance_before_retry(cumulative_tokens: int, budget: int = 80000, threshold: int = 20000) -> tuple:
+    """Return (True, "") if remaining >= threshold, else (False, error_msg)."""
+    remaining = budget - cumulative_tokens
+    if remaining < threshold:
+        return (False,
+            f"Token budget exceeded: consumed {cumulative_tokens} / {budget}, "
+            f"remaining {remaining} below retry threshold {threshold}")
+    return (True, "")
