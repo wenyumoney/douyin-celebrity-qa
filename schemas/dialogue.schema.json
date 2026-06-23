@@ -1,0 +1,44 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "required": ["topic", "rounds"],
+  "properties": {
+    "topic": { "type": "string" },
+    "moderator": {
+      "type": "string",
+      "enum": ["freeman"],
+      "description": "主持人由哪位名人担任。目前固定为 freeman。"
+    },
+    "rounds": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "required": ["speaker", "text", "text_zh"],
+        "properties": {
+          "speaker": {
+            "type": "string",
+            "enum": ["trump", "obama", "musk", "freeman", "biden"]
+          },
+          "is_moderator_intro": {
+            "type": "boolean",
+            "description": "若为 true，该轮为主持人开场/串场，不计入该名人的最低发言轮次"
+          },
+          "text": { "type": "string", "maxLength": 500 },
+          "text_zh": { "type": "string", "maxLength": 500 }
+        },
+        "if": {
+          "properties": {
+            "is_moderator_intro": { "const": true }
+          }
+        },
+        "then": {
+          "properties": {
+            "speaker": { "const": "freeman" }
+          }
+        }
+      }
+    }
+  }
+}
