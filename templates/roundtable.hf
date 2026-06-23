@@ -1,0 +1,138 @@
+{
+  "canvas": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30
+  },
+  "scenes": [
+    {
+      "name": "title_card",
+      "duration": 3.0,
+      "background": "#0a0a1a",
+      "elements": [
+        {
+          "type": "text",
+          "content": "AI 圆桌沙龙",
+          "x": 540,
+          "y": 400,
+          "fontSize": 64,
+          "color": "#ffffff",
+          "textAlign": "center",
+          "animation": "fadeIn 0.5s"
+        },
+        {
+          "type": "text",
+          "content": "${topic}",
+          "x": 540,
+          "y": 550,
+          "fontSize": 36,
+          "color": "#cccccc",
+          "textAlign": "center",
+          "animation": "fadeIn 1.0s"
+        },
+        {
+          "type": "text",
+          "content": "AI-generated parody, for entertainment only",
+          "x": 540,
+          "y": 700,
+          "fontSize": 24,
+          "color": "#888888",
+          "textAlign": "center"
+        },
+        {
+          "type": "text",
+          "content": "AI 生成，仅供娱乐",
+          "x": 540,
+          "y": 740,
+          "fontSize": 24,
+          "color": "#888888",
+          "textAlign": "center"
+        }
+      ]
+    },
+    {
+      "name": "roundtable",
+      "loop": {
+        "source": "${dialogue_path}",
+        "iterator": "round",
+        "key": "rounds"
+      },
+      "perRound": {
+        "duration": "${subtitle_duration}",
+        "background": "#0a0a1a",
+        "elements": [
+          {
+            "type": "image",
+            "source": "${image_path}",
+            "x": 540,
+            "y": 500,
+            "width": 800,
+            "height": 800,
+            "fit": "contain",
+            "animation": "crossfade 0.5s",
+            "conditional": {
+              "badge": {
+                "show": "${is_placeholder}",
+                "text": "🤖 AI Portrait",
+                "x": 540,
+                "y": 200,
+                "color": "#ffaa00"
+              }
+            }
+          },
+          {
+            "type": "text",
+            "content": "${speaker_label}",
+            "x": 540,
+            "y": 980,
+            "fontSize": 32,
+            "color": "#ffd700",
+            "textAlign": "center"
+          },
+          {
+            "type": "text",
+            "content": "${text_en}",
+            "x": 540,
+            "y": 1080,
+            "fontSize": 20,
+            "color": "#ffffff",
+            "textAlign": "center",
+            "maxWidth": 900
+          },
+          {
+            "type": "text",
+            "content": "${text_zh}",
+            "x": 540,
+            "y": 1550,
+            "fontSize": 36,
+            "color": "#ffdd57",
+            "textAlign": "center",
+            "maxWidth": 960,
+            "animation": "fadeIn 0.3s"
+          },
+          {
+            "type": "audio",
+            "source": "${audio_path}"
+          }
+        ]
+      }
+    },
+    {
+      "name": "end_card",
+      "duration": 2.0,
+      "background": "#0a0a1a",
+      "elements": [
+        {
+          "type": "text",
+          "content": "— End —",
+          "x": 540,
+          "y": 960,
+          "fontSize": 48,
+          "color": "#ffffff",
+          "textAlign": "center",
+          "animation": "fadeIn 0.5s"
+        }
+      ]
+    }
+  ]
+}

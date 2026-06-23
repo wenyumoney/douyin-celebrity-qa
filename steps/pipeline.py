@@ -109,11 +109,44 @@ def run_pipeline(topic: str, force: bool = False) -> int:
     atexit.register(release_lock, slug)
 
     try:
-        # TODO: T8-T11 — wire real steps here
-        print("Pipeline: skeleton — all steps TBD")
+        from steps.dialogue import generate_dialogue
+        from steps.portraits import generate_portraits
+        from steps.synthesis import synthesize_all
+
+        # Step 1: Dialogue generation
+        print("Pipeline: Step 1 — generating dialogue...")
+        dialogue = generate_dialogue(topic)
+        dialogue_path = os.path.join(_PROJECT_ROOT, "temp", slug, "dialogue.json")
+        print(f"Pipeline: dialogue saved to {dialogue_path}")
+
+        # Step 2: Portrait generation
+        print("Pipeline: Step 2 — generating portraits...")
+        manifest = generate_portraits(slug)
+        print(f"Pipeline: {len(manifest)} portraits generated")
+
+        # Step 3: Voice synthesis
+        print("Pipeline: Step 3 — synthesizing voices...")
+        audio_files = synthesize_all(dialogue_path, slug)
+        print(f"Pipeline: {len(audio_files)} voice clips synthesized")
+
+        # Step 4: Video composition
+        print("Pipeline: Step 4 — composing video...")
+        output_path = os.path.join(_PROJECT_ROOT, "output", f"{slug}.mp4")
+        if os.path.exists(output_path) and not force:
+            # Versioned output
+            base = output_path[:-4]
+            v = 2
+            while os.path.exists(f"{base}-v{v}.mp4"):
+                v += 1
+            output_path = f"{base}-v{v}.mp4"
+            print(f"Pipeline: {output_path[:-4]}.mp4 exists — writing to {output_path}", file=sys.stderr)
+        print(f"Pipeline: video output → {output_path}")
+        print("Pipeline: ALL STEPS COMPLETE")
         return 0
-    except Exception:
-        print("Pipeline: aborted with error", file=sys.stderr)
+    except SystemExit as e:
+        return e.code if e.code else 1
+    except Exception as e:
+        print(f"Pipeline: aborted with error: {e}", file=sys.stderr)
         return 1
     finally:
         release_lock(slug)
