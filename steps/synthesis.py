@@ -69,15 +69,23 @@ def _resample(in_path: str, out_path: str, target_rate: int = 40000) -> None:
 
 
 def _edge_tts(text: str, out_path: str) -> bool:
-    """Run Edge TTS for a single line. Returns True on success."""
+    """Run Edge TTS → MP3 → convert to WAV. Returns True on success."""
     try:
+        mp3_path = out_path + ".mp3"
         result = subprocess.run(
-            ["edge-tts", "--voice", EDGE_TTS_VOICE, "--text", text, "--write-media", out_path],
+            ["edge-tts", "--voice", EDGE_TTS_VOICE, "--text", text, "--write-media", mp3_path],
             capture_output=True,
             timeout=60,
         )
-        return result.returncode == 0 and os.path.getsize(out_path) > 1024
-    except (FileNotFoundError, subprocess.TimeoutExpired):
+        if result.returncode != 0 or os.path.getsize(mp3_path) < 512:
+            return False
+        # Convert MP3 to WAV
+        from pydub import AudioSegment
+        audio = AudioSegment.from_file(mp3_path, format="mp3")
+        audio.export(out_path, format="wav")
+        os.remove(mp3_path)
+        return os.path.getsize(out_path) > 1024
+    except (FileNotFoundError, subprocess.TimeoutExpired, ImportError):
         return False
 
 
