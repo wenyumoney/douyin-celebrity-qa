@@ -157,9 +157,9 @@ def synthesize_all(dialogue_path: str, topic_slug: str, nfe_step: int = 32) -> l
         try:
             # Preprocess ref audio (only once per speaker)
             if speaker not in ref_processed:
-                # Use default ref_text to avoid Whisper auto-transcription (needs FFmpeg DLLs)
+                # Empty ref_text triggers Whisper auto-transcription for accurate voice cloning
                 ref_audio_proc, ref_text_proc = preprocess_ref_audio_text(
-                    ref_audio, "Some call me nature, others call me mother nature."
+                    ref_audio, ""
                 )
                 ref_processed[speaker] = (ref_audio_proc, ref_text_proc)
             else:
