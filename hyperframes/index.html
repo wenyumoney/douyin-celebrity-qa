@@ -1,0 +1,254 @@
+<!doctype html>
+<html data-composition-variables='[{"id":"topic","type":"string","label":"Topic","default":"AI Roundtable"}]'>
+<body>
+<div data-composition-id="roundtable" data-width="1080" data-height="1920" data-start="0" data-duration="435">
+
+<!-- ====== AUDIO TRACKS (track 0, sequential with 0.15s gaps) ====== -->
+<audio id="a0"  data-start="0"      data-duration="28.8" data-track-index="0" src="audio/freeman_000.wav" data-volume="1"></audio>
+<audio id="a1"  data-start="29.0"   data-duration="15.4" data-track-index="0" src="audio/musk_001.wav" data-volume="1"></audio>
+<audio id="a2"  data-start="44.5"   data-duration="32.5" data-track-index="0" src="audio/biden_002.wav" data-volume="1"></audio>
+<audio id="a3"  data-start="77.1"   data-duration="33.6" data-track-index="0" src="audio/obama_003.wav" data-volume="1"></audio>
+<audio id="a4"  data-start="110.8"  data-duration="36.9" data-track-index="0" src="audio/trump_004.wav" data-volume="1"></audio>
+<audio id="a5"  data-start="147.8"  data-duration="27.4" data-track-index="0" src="audio/freeman_005.wav" data-volume="1"></audio>
+<audio id="a6"  data-start="175.3"  data-duration="16.4" data-track-index="0" src="audio/musk_006.wav" data-volume="1"></audio>
+<audio id="a7"  data-start="191.8"  data-duration="33.8" data-track-index="0" src="audio/biden_007.wav" data-volume="1"></audio>
+<audio id="a8"  data-start="225.7"  data-duration="34.5" data-track-index="0" src="audio/obama_008.wav" data-volume="1"></audio>
+<audio id="a9"  data-start="260.3"  data-duration="36.3" data-track-index="0" src="audio/trump_009.wav" data-volume="1"></audio>
+<audio id="a10" data-start="296.7"  data-duration="31.1" data-track-index="0" src="audio/freeman_010.wav" data-volume="1"></audio>
+<audio id="a11" data-start="327.9"  data-duration="32.4" data-track-index="0" src="audio/biden_011.wav" data-volume="1"></audio>
+<audio id="a12" data-start="360.4"  data-duration="18.2" data-track-index="0" src="audio/musk_012.wav" data-volume="1"></audio>
+<audio id="a13" data-start="378.7"  data-duration="30.1" data-track-index="0" src="audio/obama_013.wav" data-volume="1"></audio>
+<audio id="a14" data-start="408.9"  data-duration="25.5" data-track-index="0" src="audio/trump_014.wav" data-volume="1"></audio>
+
+<!-- ====== SCENE ====== -->
+
+<!-- Background -->
+<div class="bg-layer">
+  <div class="bg-radial"></div>
+  <div class="bg-particles"></div>
+</div>
+
+<!-- Round Table (3D perspective) -->
+<div class="table-scene">
+  <div class="table-surface"></div>
+  <div class="table-edge"></div>
+  <div class="table-center-glow"></div>
+</div>
+
+<!-- 5 Celebrity Seats -->
+<div class="seats">
+  <div class="seat" id="seat-trump" style="--x:140px; --y:720px; --accent:#FF6B35;">
+    <div class="avatar"><span class="avatar-l">T</span></div>
+    <div class="label">Donald Trump</div>
+  </div>
+  <div class="seat" id="seat-obama" style="--x:320px; --y:540px; --accent:#4DA6FF;">
+    <div class="avatar"><span class="avatar-l">O</span></div>
+    <div class="label">Barack Obama</div>
+  </div>
+  <div class="seat" id="seat-musk" style="--x:540px; --y:460px; --accent:#B0B0B0;">
+    <div class="avatar"><span class="avatar-l">M</span></div>
+    <div class="label">Elon Musk</div>
+  </div>
+  <div class="seat" id="seat-freeman" style="--x:760px; --y:540px; --accent:#FFD700;">
+    <div class="avatar"><span class="avatar-l">F</span></div>
+    <div class="label">Morgan Freeman</div>
+  </div>
+  <div class="seat" id="seat-biden" style="--x:940px; --y:720px; --accent:#4CAF50;">
+    <div class="avatar"><span class="avatar-l">B</span></div>
+    <div class="label">Joe Biden</div>
+  </div>
+</div>
+
+<!-- Subtitle -->
+<div class="subtitles">
+  <div class="sub-speaker" id="sub-speaker"></div>
+  <div class="sub-text" id="sub-text"></div>
+</div>
+
+<style>
+  [data-composition-id="roundtable"] {
+    width: 1080px; height: 1920px;
+    background: #0D1B2A;
+    position: relative; overflow: hidden;
+    font-family: 'DejaVu Sans', sans-serif;
+  }
+
+  /* Background */
+  .bg-layer { position: absolute; inset: 0; }
+  .bg-radial {
+    position: absolute; top: 50%; left: 50%;
+    width: 1800px; height: 1800px;
+    transform: translate(-50%, -60%);
+    background: radial-gradient(ellipse, rgba(65,90,119,0.3) 0%, rgba(13,27,42,0) 70%);
+  }
+  .bg-particles {
+    position: absolute; inset: 0;
+    background-image: radial-gradient(circle, rgba(119,141,169,0.06) 1px, transparent 1px);
+    background-size: 80px 80px;
+  }
+
+  /* Round Table */
+  .table-scene {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform-style: preserve-3d;
+    transform: translate(-50%, -20%) perspective(1200px) rotateX(62deg);
+  }
+  .table-surface {
+    width: 780px; height: 780px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 50% 50%, #2a3f5f 0%, #1B263B 55%, #0D1B2A 100%);
+    box-shadow: 0 0 140px rgba(65,90,119,0.35), 0 0 50px rgba(65,90,119,0.2) inset;
+  }
+  .table-edge {
+    position: absolute; top: 0; left: 0;
+    width: 780px; height: 780px;
+    border-radius: 50%;
+    border: 5px solid rgba(119,141,169,0.25);
+    box-shadow: 0 0 80px rgba(65,90,119,0.3);
+  }
+  .table-center-glow {
+    position: absolute; top: 50%; left: 50%;
+    width: 400px; height: 400px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(252,163,17,0.06) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+
+  /* Seats */
+  .seats { position: absolute; inset: 0; }
+  .seat {
+    position: absolute;
+    left: var(--x); top: var(--y);
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+  .avatar {
+    width: 130px; height: 130px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 14px;
+    box-shadow: 0 0 40px rgba(0,0,0,0.4), 0 0 0 4px rgba(255,255,255,0.08);
+    position: relative;
+  }
+  .avatar::after {
+    content: ''; position: absolute; inset: -6px; border-radius: 50%;
+    border: 3px solid var(--accent); opacity: 0.25;
+  }
+  .avatar-l {
+    font-size: 60px; font-weight: 900; color: #fff;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+  }
+  .label {
+    font-size: 19px; font-weight: 600; color: #E0E1DD;
+    letter-spacing: 0.5px;
+  }
+
+  /* Speaking state (GSAP toggles .speaking class) */
+  .seat.speaking .avatar {
+    box-shadow: 0 0 70px var(--accent), 0 0 140px var(--accent), 0 0 0 6px rgba(255,255,255,0.25);
+  }
+  .seat.speaking .avatar::after {
+    opacity: 0.7;
+    box-shadow: 0 0 50px var(--accent);
+  }
+
+  /* Subtitles */
+  .subtitles {
+    position: absolute;
+    bottom: 130px; left: 80px; right: 80px;
+    text-align: center; z-index: 10;
+  }
+  .sub-speaker {
+    font-size: 22px; font-weight: 700; color: #778DA9;
+    letter-spacing: 2px; text-transform: uppercase;
+    margin-bottom: 14px; min-height: 28px;
+  }
+  .sub-text {
+    font-size: 34px; font-weight: 600; color: #FFFFFF;
+    line-height: 1.45; max-width: 880px; margin: 0 auto;
+    text-shadow: 0 2px 16px rgba(0,0,0,0.85);
+    min-height: 50px;
+  }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script>
+window.__timelines = window.__timelines || {};
+var tl = gsap.timeline({ paused: true });
+
+// --- Segment data: [gsap_start_time, speaker, text] ---
+var SEG = [
+  [0.15,   "freeman", "Welcome, everyone. Today we're asking a question that touches the very fabric of our future: do we really need smarter AI, or is it already good enough?"],
+  [29.15,  "musk",    "From a first-principles standpoint, current AI is basically a very smart parrot. It predicts the next word, it doesn't understand."],
+  [44.65,  "biden",   "Look, folks, here's the deal. I'm not a technologist \\u2014 I still carry a card in my pocket. But my father used to say, 'Joey, if it ain't broke, don't fix it.'"],
+  [77.25,  "obama",   "Let me be clear: I think Elon's right that we're still in the early innings. But here's the thing \\u2014 the AI we have today is already transforming healthcare, climate, and education."],
+  [110.95, "trump",   "Let me tell you, we have the greatest AI in the world, right here. But China is coming, they're taking our technology, and they're going to destroy us if we're not careful."],
+  [148.0,  "freeman", "Now, I've thought about this a great deal. And it seems to me that the answer might lie in a middle path. AI is good enough to do amazing things, but not yet wise enough."],
+  [175.5,  "musk",    "To add to what Morgan said, wisdom is exactly the issue. Current AI has zero wisdom. It's a statistical engine. But here's the thing \\u2014 we're on an exponential curve."],
+  [192.0,  "biden",   "C'mon, man. Elon, I respect your vision \\u2014 you've put people in space, that's real. But we can't just chase smarter AI without thinking about the consequences."],
+  [225.9,  "obama",   "Joe makes a good point, and I'd add that the history of technology is littered with innovations deployed without thought to their impact."],
+  [260.5,  "trump",   "Obama talks a lot about ethics and frameworks \\u2014 but while he was talking, China was building. We don't need more committees, we need more action."],
+  [296.9,  "freeman", "There's something almost poetic about how we're arguing the same point from different angles. We all agree AI needs to advance, but disagree on the pace."],
+  [328.1,  "biden",   "Here's the bottom line, folks. We don't have to choose between innovation and values. We can walk and chew gum at the same time."],
+  [360.6,  "musk",    "Joe, I actually agree with that. From an engineering standpoint, safety and innovation aren't mutually exclusive. At SpaceX, we iterate fast but test relentlessly."],
+  [378.9,  "obama",   "So here's what I'm hearing: we all want smarter AI, but we want it done right. The question is, what does 'right' look like?"],
+  [409.1,  "trump",   "Let me just say \\u2014 despite all the noise, we're going to have the best AI. Nobody has done more than me for technology, maybe ever."]
+];
+
+var NAMES = {trump:"Donald Trump",obama:"Barack Obama",musk:"Elon Musk",freeman:"Morgan Freeman",biden:"Joe Biden"};
+var prevSpeaker = null;
+
+// --- Entrance animations ---
+tl.from(".bg-radial", {opacity:0, scale:0.85, duration:1.8, ease:"power3.out"}, 0);
+tl.from(".bg-particles", {opacity:0, duration:1.2, ease:"power3.out"}, 0.2);
+tl.from(".table-surface", {scale:0, duration:1.0, ease:"back.out(1.5)"}, 0.3);
+tl.from(".table-edge", {opacity:0, duration:0.7, ease:"power3.out"}, 0.6);
+
+var seats = ["freeman","musk","biden","obama","trump"];
+var offsets = [0.5, 0.65, 0.8, 0.95, 1.1];
+seats.forEach(function(s,i){
+  tl.from("#seat-"+s, {y:100, opacity:0, scale:0.5, duration:0.8, ease:"back.out(1.8)"}, offsets[i]);
+});
+
+// --- Segment transitions ---
+SEG.forEach(function(s){
+  var t = s[0], speaker = s[1], text = s[2];
+
+  // Clear previous speaker
+  if (prevSpeaker && prevSpeaker !== speaker) {
+    tl.call(function(spk){ document.getElementById("seat-"+spk).classList.remove("speaking"); }, [prevSpeaker], t);
+  }
+
+  // Highlight current speaker
+  tl.call(function(spk){ document.getElementById("seat-"+spk).classList.add("speaking"); }, [speaker], t + 0.05);
+
+  // Update subtitle
+  tl.call(function(spk, txt){
+    document.getElementById("sub-speaker").textContent = NAMES[spk];
+    document.getElementById("sub-text").textContent = txt;
+  }, [speaker, text], t + 0.1);
+
+  // Bounce the speaking avatar
+  tl.to("#seat-"+speaker, {y:"-=20", duration:0.25, ease:"power2.out"}, t + 0.05);
+  tl.to("#seat-"+speaker, {y:"+=20", duration:0.4, ease:"power2.in"}, t + 0.35);
+
+  prevSpeaker = speaker;
+});
+
+// --- End ---
+tl.call(function(){
+  document.querySelectorAll(".seat.speaking").forEach(function(el){ el.classList.remove("speaking"); });
+  document.getElementById("sub-speaker").textContent = "";
+  document.getElementById("sub-text").textContent = "";
+}, null, 433);
+
+// Topic variable
+var vars = window.__hyperframes ? window.__hyperframes.getVariables() : {topic:"Do we really need smarter AI, or is it good enough already?"};
+window.__timelines["roundtable"] = tl;
+</script>
+
+</div>
+</body>
+</html>
