@@ -1,8 +1,13 @@
 temp/
 output/
 models/rvc/
+models/hubert/
+models/reference_backup/
 *.mp4
-*.wav
+temp/*.wav
+output/*.wav
 __pycache__/
 *.pyc
 .pipeline.lock
+.env
+venv-rvc/

@@ -231,9 +231,58 @@ def generate_dialogue(topic: str, max_retries: int = 2, token_budget: int = 8000
 
 
 def _save_dialogue(dialogue: dict, slug: str) -> None:
-    """Write dialogue.json to temp/<slug>/."""
+    """Write dialogue.json and dialogue.md to temp/<slug>/."""
     out_dir = os.path.join(_PROJECT_ROOT, "temp", slug)
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "dialogue.json")
     with open(path, "w", encoding="utf-8") as fh:
         json.dump(dialogue, fh, ensure_ascii=False, indent=2)
+
+    # Also write readable markdown for checkpoint review
+    _write_dialogue_md(dialogue, out_dir)
+
+
+SPEAKER_LABELS_MD = {
+    "trump": "Donald Trump",
+    "obama": "Barack Obama",
+    "musk": "Elon Musk",
+    "freeman": "Morgan Freeman (Moderator)",
+    "biden": "Joe Biden",
+}
+
+SPEAKER_EMOJI = {
+    "trump": "🔴",
+    "obama": "🔵",
+    "musk": "⚪",
+    "freeman": "🟡",
+    "biden": "🟢",
+}
+
+
+def _write_dialogue_md(dialogue: dict, out_dir: str) -> None:
+    """Write human-readable dialogue.md for checkpoint review."""
+    topic = dialogue.get("topic", "Untitled")
+    rounds = dialogue.get("rounds", [])
+
+    lines = [
+        f"# {topic}",
+        "",
+        f"**Rounds:** {len(rounds)}",
+        "",
+        "> ⚠️ **Checkpoint** — review before synthesis. Edit `dialogue.json` if needed, then run Step 3.",
+        "",
+        "---",
+        "",
+    ]
+    for i, r in enumerate(rounds):
+        spk = r.get("speaker", "unknown")
+        label = SPEAKER_LABELS_MD.get(spk, spk.title())
+        emoji = SPEAKER_EMOJI.get(spk, "")
+        lines.append(f"### [{i + 1}/{len(rounds)}] {emoji} {label}")
+        lines.append("")
+        lines.append(r.get("text", ""))
+        lines.append("")
+
+    md_path = os.path.join(out_dir, "dialogue.md")
+    with open(md_path, "w", encoding="utf-8") as fh:
+        fh.write("\n".join(lines))

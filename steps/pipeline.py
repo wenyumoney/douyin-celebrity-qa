@@ -11,6 +11,10 @@ import os
 import sys
 import time
 
+# Load .env before imports that need env vars
+from dotenv import load_dotenv
+load_dotenv(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env"))
+
 # Ensure project root is importable
 _PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _PROJECT_ROOT not in sys.path:
@@ -97,8 +101,11 @@ def release_lock(topic_slug: str) -> None:
 # Pipeline runner
 # ---------------------------------------------------------------------------
 
-def run_pipeline(topic: str, force: bool = False) -> int:
-    """Run the full 4-step pipeline. Returns exit code (0 = success)."""
+def run_pipeline(topic: str, force: bool = False, checkpoint: bool = True) -> int:
+    """Run the full 4-step pipeline. Returns exit code (0 = success).
+
+    When checkpoint=True (default), pauses after Step 1 for dialogue review.
+    """
     slug = topic_slug(topic)
     print(f"Pipeline: topic='{topic}' slug='{slug}'")
 
@@ -117,7 +124,32 @@ def run_pipeline(topic: str, force: bool = False) -> int:
         print("Pipeline: Step 1 — generating dialogue...")
         dialogue = generate_dialogue(topic)
         dialogue_path = os.path.join(_PROJECT_ROOT, "temp", slug, "dialogue.json")
+        md_path = os.path.join(_PROJECT_ROOT, "temp", slug, "dialogue.md")
         print(f"Pipeline: dialogue saved to {dialogue_path}")
+        print(f"Pipeline: review copy → {md_path}")
+
+        # -------------------------------------------------------------------
+        # Checkpoint: pause for user to review dialogue before synthesis
+        # -------------------------------------------------------------------
+        if checkpoint:
+            print()
+            print("=" * 60)
+            print("🔍 CHECKPOINT — Review the dialogue before synthesis")
+            print(f"   Open: {md_path}")
+            print("=" * 60)
+            print()
+            try:
+                answer = input("Continue to synthesis? [Y/n/edit] ").strip().lower()
+                if answer == "edit":
+                    print(f"Edit dialogue.json at: {dialogue_path}")
+                    print(f"Then re-run with --skip-checkpoint to resume.")
+                    return 0  # clean exit — user will edit and resume
+                elif answer and answer != "y" and answer != "yes":
+                    print("Aborted by user.")
+                    return 0
+            except (EOFError, KeyboardInterrupt):
+                print("\nAborted by user.")
+                return 0
 
         # Step 2: Portrait generation
         print("Pipeline: Step 2 — generating portraits...")
@@ -131,15 +163,13 @@ def run_pipeline(topic: str, force: bool = False) -> int:
 
         # Step 4: Video composition
         print("Pipeline: Step 4 — composing video...")
-        output_path = os.path.join(_PROJECT_ROOT, "output", f"{slug}.mp4")
-        if os.path.exists(output_path) and not force:
-            # Versioned output
-            base = output_path[:-4]
-            v = 2
-            while os.path.exists(f"{base}-v{v}.mp4"):
-                v += 1
-            output_path = f"{base}-v{v}.mp4"
-            print(f"Pipeline: {output_path[:-4]}.mp4 exists — writing to {output_path}", file=sys.stderr)
+        from steps.video import compose_video
+        audio_dir = os.path.join(_PROJECT_ROOT, "temp", slug, "audio")
+        portrait_dir = os.path.join(_PROJECT_ROOT, "temp", slug, "images")
+        output_path = compose_video(dialogue_path, slug, audio_dir, portrait_dir)
+        if not output_path:
+            print("Pipeline: video composition failed", file=sys.stderr)
+            return 1
         print(f"Pipeline: video output → {output_path}")
         print("Pipeline: ALL STEPS COMPLETE")
         return 0
@@ -160,8 +190,11 @@ def main():
     parser = argparse.ArgumentParser(description="抖音名人圆桌沙龙 — AI Video Pipeline")
     parser.add_argument("--topic", required=True, help="Discussion topic (3-500 chars)")
     parser.add_argument("--force", action="store_true", help="Overwrite existing output")
+    parser.add_argument("--skip-checkpoint", action="store_true",
+                        help="Skip the post-dialogue review checkpoint")
     args = parser.parse_args()
-    sys.exit(run_pipeline(args.topic, force=args.force))
+    sys.exit(run_pipeline(args.topic, force=args.force,
+                          checkpoint=not args.skip_checkpoint))
 
 
 if __name__ == "__main__":

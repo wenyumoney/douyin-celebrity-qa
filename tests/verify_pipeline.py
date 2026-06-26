@@ -192,10 +192,12 @@ def test_tc1_full_pipeline():
                                     mock.MagicMock(status_code=200, **{"json.return_value": {"choices": [{"message": {"content": json.dumps(_mock_dialogue())}}], "usage": {"total_tokens": 5000}}, "text": json.dumps(_mock_dialogue())}),
                                 ]
                                 with mock.patch("steps.dialogue.topic_slug", return_value="x"):
-                                    with mock.patch("steps.portraits.generate_portraits", return_value=[]):
-                                        with mock.patch("steps.synthesis.synthesize_all", return_value=[]):
-                                            result = run_pipeline("test topic")
-                                            assert result == 0
+                                    with mock.patch("steps.pipeline.topic_slug", return_value="x"):
+                                        with mock.patch("steps.portraits.generate_portraits", return_value=[]):
+                                            with mock.patch("steps.synthesis.synthesize_all", return_value=[]):
+                                                with mock.patch("steps.video.compose_video", return_value="/fake/output.mp4"):
+                                                    result = run_pipeline("test topic")
+                                                    assert result == 0
 
 
 # ---------------------------------------------------------------------------
